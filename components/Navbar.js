@@ -1,87 +1,106 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { logout, getUser } from "../lib/auth";
 import { useEffect, useState } from "react";
+import { useNotifications } from "../hooks/useNotifications";
 
 export default function Navbar() {
   const pathname = usePathname();
-  const router = useRouter();
 
   const [user, setUser] = useState(null);
 
-  // ✅ FIX: load user AFTER mount
+  const { unreadCount } = useNotifications();
+
   useEffect(() => {
     const storedUser = getUser();
     setUser(storedUser);
   }, []);
 
+  const handleLogout = () => {
+    logout();
+    window.location.href = "/login";
+  };
+
   const isStudent = user?.role === "student";
-  const isAdmin =
-    user?.role === "admin_staff" || user?.role === "admin_owner";
 
   return (
-    <header className="sticky top-0 z-20 border-b border-zinc-800 bg-black/90 backdrop-blur">
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 md:px-6">
+    <header className="sticky top-0 z-20 border-b border-zinc-900 bg-black/80 backdrop-blur-lg">
+      <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 md:px-6">
         
         {/* Logo */}
-        <button
-          onClick={() => router.push("/dashboard")}
-          className="text-left"
+        <Link
+          href="/dashboard"
+          className="text-sm font-semibold tracking-[0.15em] text-white hover:opacity-80 transition"
         >
-          <p className="text-[10px] uppercase tracking-[0.35em] text-zinc-500">
-            DJ School
-          </p>
+          DJ SCHOOL
+        </Link>
 
-          {/* ✅ SAFE RENDER */}
-          <p className="mt-1 text-sm font-medium text-white">
-            {!user ? "Loading..." : isStudent ? "Student Portal" : "Admin Portal"}
-          </p>
-        </button>
-
-        {/* NAV */}
-        <nav className="flex items-center gap-2 md:gap-3">
+        {/* Navigation */}
+        <nav className="flex items-center gap-6 text-sm">
           
           <Link
             href="/dashboard"
-            className={`rounded-full px-4 py-2 text-sm ${
+            className={`transition ${
               pathname === "/dashboard"
-                ? "bg-white text-black"
-                : "text-zinc-400 hover:bg-zinc-900 hover:text-white"
+                ? "text-white"
+                : "text-zinc-500 hover:text-white"
             }`}
           >
             Dashboard
           </Link>
 
-          {/* STUDENT ONLY */}
           {isStudent && (
-            <Link
-              href="/courses"
-              className={`rounded-full px-4 py-2 text-sm ${
-                pathname === "/courses"
-                  ? "bg-white text-black"
-                  : "text-zinc-400 hover:bg-zinc-900 hover:text-white"
-              }`}
-            >
-              Courses
-            </Link>
-          )}
+  <>
+    <Link
+      href="/courses"
+      className={`transition ${
+        pathname === "/courses"
+          ? "text-white"
+          : "text-zinc-500 hover:text-white"
+      }`}
+    >
+      Courses
+    </Link>
 
+    <Link
+      href="/my-bookings"
+      className={`transition ${
+        pathname === "/my-bookings"
+          ? "text-white"
+          : "text-zinc-500 hover:text-white"
+      }`}
+    >
+      My Bookings
+    </Link>
+  </>
+)}
+          {/* Notifications */}
           <Link
             href="/notifications"
-            className={`rounded-full px-4 py-2 text-sm ${
+            className={`relative transition ${
               pathname === "/notifications"
-                ? "bg-white text-black"
-                : "text-zinc-400 hover:bg-zinc-900 hover:text-white"
+                ? "text-white"
+                : "text-zinc-500 hover:text-white"
             }`}
           >
             Notifications
+
+            {unreadCount > 0 && (
+              <span className="absolute -top-2 -right-3 min-w-[18px] h-[18px] flex items-center justify-center rounded-full bg-red-500 text-[10px] font-medium text-white">
+                {unreadCount}
+              </span>
+            )}
           </Link>
 
+          {/* Divider */}
+          <div className="h-4 w-px bg-zinc-800" />
+
+          {/* Logout */}
           <button
-            onClick={logout}
-            className="rounded-full border border-zinc-800 px-4 py-2 text-sm text-zinc-300 hover:border-zinc-600 hover:text-white"
+            onClick={handleLogout}
+            className="text-zinc-500 hover:text-red-400 transition"
           >
             Logout
           </button>

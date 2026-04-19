@@ -17,5 +17,9 @@ export default function HomePage() {
     }
   }, [router]);
 
-  return null;
+  return (
+    <main className="min-h-screen bg-black text-white flex items-center justify-center">
+      <p className="text-sm text-zinc-500">Loading...</p>
+    </main>
+  );
 }
